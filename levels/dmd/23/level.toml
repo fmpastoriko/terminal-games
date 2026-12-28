@@ -1,0 +1,8 @@
+kind = "name"
+title = "The receipt number"
+answers_sha256 = [
+  "f8e6695b2c4efc8605306f67aeb0de6bf6385f73c7731d1a28b1de20cca02dac",
+  "a83e1eecced24e01538866d204aa69e3ce7522a9fefa7f3d306f8a2855d3c453",
+  "b81bad933aa0848c704b972813f650a7011d3365547caea49bbfff38b4d61bf3",
+  "c1afadbd6e4fc0068fb8b1b1c8dfc5567cd99b9265e2bb725609d96a2561adb4",
+]

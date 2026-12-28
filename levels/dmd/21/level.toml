@@ -1,0 +1,42 @@
+kind = "draw"
+title = "The star"
+
+[[tables]]
+name = "dim_date"
+key = ["date_key"]
+
+[[tables]]
+name = "dim_store"
+key = ["store_key"]
+
+[[tables]]
+name = "dim_product"
+key = ["product_key"]
+
+[[tables]]
+name = "dim_customer"
+key = ["customer_key"]
+
+[[tables]]
+name = "fct_sale"
+key = ["sale_id"]
+
+[[links]]
+parent = "dim_date"
+child = "fct_sale"
+columns = ["date_key"]
+
+[[links]]
+parent = "dim_store"
+child = "fct_sale"
+columns = ["store_key"]
+
+[[links]]
+parent = "dim_product"
+child = "fct_sale"
+columns = ["product_key"]
+
+[[links]]
+parent = "dim_customer"
+child = "fct_sale"
+columns = ["customer_key"]

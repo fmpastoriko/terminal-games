@@ -1,0 +1,1 @@
+create table dim_store as select row_number() over (order by store_id) as store_key, store_id, store_name from stores union all select 0, null, 'Unknown'; create table fct_sale as select sale_id, store_key, amount from sales_raw join dim_store using (store_id);

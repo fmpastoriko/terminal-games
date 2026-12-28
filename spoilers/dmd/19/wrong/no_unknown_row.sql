@@ -1,0 +1,1 @@
+create table dim_store as select row_number() over (order by store_id) as store_key, store_id, store_name from stores; create table fct_sale as select sale_id, coalesce(store_key, 0) as store_key, amount from sales_raw left join dim_store using (store_id);

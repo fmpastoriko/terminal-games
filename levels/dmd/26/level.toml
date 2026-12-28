@@ -1,0 +1,37 @@
+kind = "build"
+title = "Everyone below"
+
+[[checks]]
+name = "one row per pair"
+sql = """
+select boss_id, employee_id, count(*) as copies from employee_tree group by all having count(*) > 1 or boss_id is null or employee_id is null order by all
+"""
+
+[[checks]]
+name = "everyone with themselves"
+sql = """
+select employee_id, 'no row with levels_down 0' as problem from employee e where not exists (select 1 from employee_tree t where t.boss_id = e.employee_id and t.employee_id = e.employee_id and t.levels_down = 0) order by 1
+"""
+
+[[checks]]
+name = "people below each boss"
+sql = """
+with recursive tree(boss_id, employee_id) as (
+  select employee_id, employee_id from employee
+  union all
+  select t.boss_id, e.employee_id from tree t join employee e on e.manager_id = t.employee_id
+),
+expected as (select boss_id, count(*) - 1 as people from tree group by all),
+built as (select boss_id, count(*) - 1 as people from employee_tree group by all)
+select boss_id, e.people as expected, b.people as got from expected e full join built b using (boss_id) where e.people is distinct from b.people order by 1
+"""
+
+[[checks]]
+name = "levels_down"
+sql = """
+with expected as (with recursive tree(boss_id, employee_id, levels_down) as (select employee_id, employee_id, 0 from employee union all select t.boss_id, e.employee_id, t.levels_down + 1 from tree t join employee e on e.manager_id = t.employee_id) select * from tree)
+select boss_id, employee_id, e.levels_down as expected, b.levels_down as got
+from expected e full join employee_tree b using (boss_id, employee_id)
+where e.levels_down is distinct from b.levels_down
+order by 1, 2
+"""

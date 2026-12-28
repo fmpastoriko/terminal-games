@@ -1,0 +1,23 @@
+unset HISTFILE
+PS1='\w \$ '
+PROMPT_COMMAND='_game check'
+
+_game() (
+    trap '' INT
+    exec /usr/bin/python3 -I /run/game/shell/client.py "$@"
+)
+
+_move() {
+    _game "$@"
+    cd ~
+}
+
+goal() { _game goal; }
+answer() { _game answer "$@"; }
+levels() { _game levels; }
+next() { _move next; }
+restart() { _move restart; }
+skip() { _move skip; }
+level() { _move level "$@"; }
+
+goal

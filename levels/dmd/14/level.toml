@@ -1,0 +1,23 @@
+kind = "build"
+title = "Only the newest"
+
+[[checks]]
+name = "one row per customer"
+sql = """
+select customer_id, count(*) as copies from dim_customer group by all having count(*) > 1 or customer_id is null order by all
+"""
+
+[[checks]]
+name = "newest values"
+sql = """
+with expected as (
+  select customer_id, arg_max(customer_name, updated_at) as customer_name, arg_max(city, updated_at) as city from customer_updates group by customer_id
+),
+built as (
+  select customer_id, customer_name, city from dim_customer
+)
+select 'missing' as problem, * from (select * from expected except all select * from built)
+union all
+select 'extra' as problem, * from (select * from built except all select * from expected)
+order by customer_id, problem desc
+"""

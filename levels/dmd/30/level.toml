@@ -1,0 +1,97 @@
+kind = "build"
+title = "Everything so far"
+
+[[checks]]
+name = "one name per product"
+sql = """
+with expected as (
+  select product_code, arg_max(product_name, order_date) as product_name from shop_export group by product_code
+),
+built as (
+  select product_code, product_name from dim_product
+)
+select 'missing' as problem, * from (select * from expected except all select * from built)
+union all
+select 'extra' as problem, * from (select * from built except all select * from expected)
+order by product_code, problem desc
+"""
+
+[[checks]]
+name = "customer_key is unique"
+sql = """
+select customer_key, count(*) as copies from dim_customer group by all having count(*) > 1 or customer_key is null order by all
+"""
+
+[[checks]]
+name = "periods of every customer"
+sql = """
+with expected as (
+  select customer_no, customer_city, order_date as valid_from, coalesce(lead(order_date) over (partition by customer_no order by order_date), date '9999-12-31') as valid_to from (select *, lag(customer_city) over (partition by customer_no order by order_date) as before from (select distinct customer_no, customer_city, order_date from shop_export where customer_no is not null)) where customer_city is distinct from before
+),
+built as (
+  select customer_no, customer_city, valid_from, valid_to from dim_customer where customer_key <> 0
+)
+select 'missing' as problem, * from (select * from expected except all select * from built)
+union all
+select 'extra' as problem, * from (select * from built except all select * from expected)
+order by customer_no, valid_from, problem desc
+"""
+
+[[checks]]
+name = "one Unknown customer"
+sql = """
+select 1 as expected, count(*) as got from dim_customer where customer_key = 0 and customer_no = 'Unknown' having count(*) <> 1
+"""
+
+[[checks]]
+name = "one row per order"
+sql = """
+with expected as (
+  select distinct order_id, order_date from shop_export
+),
+built as (
+  select order_id, order_date from fct_order
+)
+select 'missing' as problem, * from (select * from expected except all select * from built)
+union all
+select 'extra' as problem, * from (select * from built except all select * from expected)
+order by order_id
+"""
+
+[[checks]]
+name = "city on the order date"
+sql = """
+select o.order_id, coalesce(o.customer_no, 'Unknown') || ' ' || coalesce(o.customer_city, '') as expected, d.customer_no || ' ' || case when d.customer_key = 0 then '' else d.customer_city end as got
+from (select distinct order_id, customer_no, customer_city from shop_export) o
+join fct_order f using (order_id)
+left join dim_customer d using (customer_key)
+where got is distinct from expected
+order by 1
+"""
+
+[[checks]]
+name = "total shipping"
+sql = """
+select expected, got from (select (select sum(shipping_fee) from (select distinct order_id, shipping_fee from shop_export)) as expected, (select sum(shipping_fee) from fct_order) as got) where expected is distinct from got
+"""
+
+[[checks]]
+name = "every order line"
+sql = """
+with expected as (
+  select order_id, line_no, product_code, quantity, unit_price from shop_export
+),
+built as (
+  select order_id, line_no, product_code, quantity, unit_price from fct_order_line
+)
+select 'missing' as problem, * from (select * from expected except all select * from built)
+union all
+select 'extra' as problem, * from (select * from built except all select * from expected)
+order by order_id, line_no, problem desc
+"""
+
+[[checks]]
+name = "order columns stay off the lines"
+sql = """
+select table_name, column_name from information_schema.columns where table_name = 'fct_order_line' and column_name in ('order_date', 'customer_no', 'customer_key', 'customer_city', 'shipping_fee', 'product_name') order by 2
+"""

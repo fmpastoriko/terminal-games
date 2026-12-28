@@ -1,0 +1,42 @@
+kind = "build"
+title = "Sales against target"
+
+[[checks]]
+name = "one row per store and month"
+sql = """
+select month, store_id, count(*) as copies from sales_vs_target group by all having count(*) > 1 or month is null or store_id is null order by all
+"""
+
+[[checks]]
+name = "no month is missing"
+sql = """
+with expected as (
+  select cast(date_trunc('month', sale_date) as date) as month, store_id from fct_sale union select month, store_id from fct_target
+),
+built as (
+  select cast(month as date) as month, store_id from sales_vs_target
+)
+select 'missing' as problem, * from (select * from expected except all select * from built)
+union all
+select 'extra' as problem, * from (select * from built except all select * from expected)
+order by month, store_id
+"""
+
+[[checks]]
+name = "sales per store and month"
+sql = """
+with s as (select cast(date_trunc('month', sale_date) as date) as month, store_id, sum(amount) as sales from fct_sale group by all)
+select v.month, v.store_id, coalesce(s.sales, 0) as expected, v.sales as got
+from sales_vs_target v left join s on s.month = v.month and s.store_id = v.store_id
+where v.sales is distinct from coalesce(s.sales, 0)
+order by 1, 2
+"""
+
+[[checks]]
+name = "target per store and month"
+sql = """
+select v.month, v.store_id, coalesce(t.target, 0) as expected, v.target as got
+from sales_vs_target v left join fct_target t on t.month = v.month and t.store_id = v.store_id
+where v.target is distinct from coalesce(t.target, 0)
+order by 1, 2
+"""

@@ -1,0 +1,36 @@
+kind = "build"
+title = "The right version"
+
+[[checks]]
+name = "one row per order"
+sql = """
+with expected as (
+  select order_id from orders_raw
+),
+built as (
+  select order_id from fct_order
+)
+select 'missing' as problem, * from (select * from expected except all select * from built)
+union all
+select 'extra' as problem, * from (select * from built except all select * from expected)
+order by order_id
+"""
+
+[[checks]]
+name = "the version on the order date"
+sql = """
+select order_id, d.customer_key as expected, f.customer_key as got
+from orders_raw o
+join dim_customer d on d.customer_id = o.customer_id and o.order_date >= d.valid_from and o.order_date < d.valid_to
+join fct_order f using (order_id)
+where f.customer_key is distinct from d.customer_key
+order by 1
+"""
+
+[[checks]]
+name = "revenue per city"
+sql = """
+with expected as (select d.city, sum(o.amount) as revenue from orders_raw o join dim_customer d on d.customer_id = o.customer_id and o.order_date >= d.valid_from and o.order_date < d.valid_to group by all),
+built as (select d.city, sum(f.amount) as revenue from fct_order f join dim_customer d using (customer_key) group by all)
+select city, e.revenue as expected, b.revenue as got from expected e full join built b using (city) where e.revenue is distinct from b.revenue order by 1
+"""

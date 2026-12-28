@@ -1,0 +1,1 @@
+create table fct_order_progress as select *, delivered_on - ordered_on as days_to_deliver from (select order_id, max(event_date) filter (event = 'ordered') as ordered_on, max(event_date) filter (event = 'paid') as paid_on, max(event_date) filter (event = 'shipped') as shipped_on, max(event_date) filter (event = 'delivered') as delivered_on from order_events group by order_id);

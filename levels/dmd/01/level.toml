@@ -1,0 +1,7 @@
+kind = "name"
+title = "Customer 17, twice"
+answers_sha256 = [
+  "89d7166dcb6af4bdff1ef6e06452749e6645adc9645a1c9a01c7edc9dcc04754",
+  "d1378364ca148b2846401daae5e523beaffed5eeafc520e9b2bb83d01a5dff99",
+  "a65822d8237284c39b036d6a9c03df5452c05ad4a2cac47a28c6951b50d821be",
+]

@@ -1,0 +1,37 @@
+kind = "build"
+title = "Shared accounts"
+
+[[checks]]
+name = "one row per account and owner"
+sql = """
+with expected as (
+  select account_id, customer_id from account_owner_raw
+),
+built as (
+  select account_id, customer_id from bridge_account_owner
+)
+select 'missing' as problem, * from (select * from expected except all select * from built)
+union all
+select 'extra' as problem, * from (select * from built except all select * from expected)
+order by account_id, customer_id
+"""
+
+[[checks]]
+name = "shares add up to 1"
+sql = """
+select account_id, 1 as expected, round(sum(weight), 4) as got from bridge_account_owner group by all having sum(weight) is null or abs(sum(weight) - 1) > 0.001 order by 1
+"""
+
+[[checks]]
+name = "equal shares"
+sql = """
+select account_id, round(min(weight), 4) as smallest, round(max(weight), 4) as largest from bridge_account_owner group by all having max(weight) - min(weight) > 0.001 order by 1
+"""
+
+[[checks]]
+name = "money per customer"
+sql = """
+with expected as (select customer_id, sum(balance / owners) as money from (select account_id, customer_id, count(*) over (partition by account_id) as owners from account_owner_raw) join account using (account_id) group by all),
+built as (select customer_id, sum(balance * weight) as money from bridge_account_owner join account using (account_id) group by all)
+select customer_id, round(e.money, 2) as expected, round(b.money, 2) as got from expected e full join built b using (customer_id) where b.money is null or abs(e.money - b.money) > 2.5 order by 1
+"""

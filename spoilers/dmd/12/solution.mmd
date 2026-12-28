@@ -1,0 +1,26 @@
+erDiagram
+    invoice ||--o{ payment : "is paid by"
+    payment ||--o| card_payment : "can be"
+    payment ||--o| transfer_payment : "can be"
+    bank ||--o{ transfer_payment : sends
+    invoice {
+        int invoice_id PK
+        date invoice_date
+    }
+    payment {
+        int payment_id PK
+        int invoice_id FK
+        int amount
+    }
+    card_payment {
+        int payment_id PK, FK
+        varchar card_brand
+    }
+    bank {
+        int bank_id PK
+        varchar bank_name
+    }
+    transfer_payment {
+        int payment_id PK, FK
+        int bank_id FK
+    }

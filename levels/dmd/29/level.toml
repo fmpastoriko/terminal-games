@@ -1,0 +1,55 @@
+kind = "build"
+title = "Never overwrite"
+
+[[checks]]
+name = "one row per customer in the hub"
+sql = """
+with expected as (
+  select md5(customer_no) as customer_hk, customer_no, min(load_date) as load_date from customers_load group by customer_no
+),
+built as (
+  select customer_hk, customer_no, load_date from hub_customer
+)
+select 'missing' as problem, * from (select * from expected except all select * from built)
+union all
+select 'extra' as problem, * from (select * from built except all select * from expected)
+order by customer_no, problem desc
+"""
+
+[[checks]]
+name = "one row per order in the hub"
+sql = """
+with expected as (
+  select md5(order_no) as order_hk, order_no, min(load_date) as load_date from orders_load group by order_no
+),
+built as (
+  select order_hk, order_no, load_date from hub_order
+)
+select 'missing' as problem, * from (select * from expected except all select * from built)
+union all
+select 'extra' as problem, * from (select * from built except all select * from expected)
+order by order_no, problem desc
+"""
+
+[[checks]]
+name = "orders linked to customers"
+sql = """
+with expected as (select order_no, customer_no, min(load_date) as load_date from orders_load group by all),
+built as (select o.order_no, c.customer_no, l.load_date from link_order_customer l left join hub_order o using (order_hk) left join hub_customer c using (customer_hk))
+select 'missing' as problem, * from (select * from expected except all select * from built)
+union all
+select 'extra' as problem, * from (select * from built except all select * from expected)
+order by order_no, problem desc
+"""
+
+[[checks]]
+name = "only changes in the satellite"
+sql = """
+with changes as (select *, lag(customer_name) over w as old_name, lag(city) over w as old_city from customers_load window w as (partition by customer_no order by load_date)),
+expected as (select customer_no, load_date, customer_name, city from changes where customer_name is distinct from old_name or city is distinct from old_city),
+built as (select customer_no, s.load_date, customer_name, city from sat_customer s left join hub_customer h using (customer_hk))
+select 'missing' as problem, * from (select * from expected except all select * from built)
+union all
+select 'extra' as problem, * from (select * from built except all select * from expected)
+order by customer_no, load_date
+"""

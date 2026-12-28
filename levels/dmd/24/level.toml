@@ -1,0 +1,34 @@
+kind = "build"
+title = "Balance per month"
+
+[[checks]]
+name = "one row per account and month"
+sql = """
+select account_id, month_end, count(*) as copies from fct_account_month group by all having count(*) > 1 or account_id is null or month_end is null order by all
+"""
+
+[[checks]]
+name = "every month is there"
+sql = """
+with expected as (
+  select account_id, last_day(cast(unnest(generate_series(date_trunc('month', first_day), date '2026-06-01', interval 1 month)) as date)) as month_end from (select account_id, min(tx_date) as first_day from transactions group by all)
+),
+built as (
+  select account_id, cast(month_end as date) as month_end from fct_account_month
+)
+select 'missing' as problem, * from (select * from expected except all select * from built)
+union all
+select 'extra' as problem, * from (select * from built except all select * from expected)
+order by account_id, month_end
+"""
+
+[[checks]]
+name = "balance at the end of the month"
+sql = """
+select f.account_id, f.month_end, sum(t.amount) as expected, any_value(f.balance) as got
+from fct_account_month f
+join transactions t on t.account_id = f.account_id and t.tx_date <= f.month_end
+group by all
+having sum(t.amount) is distinct from any_value(f.balance)
+order by 1, 2
+"""

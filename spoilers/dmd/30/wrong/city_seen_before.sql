@@ -1,0 +1,4 @@
+create table dim_product as select product_code, arg_max(product_name, order_date) as product_name from shop_export group by product_code;
+create table dim_customer as select row_number() over () as customer_key, customer_no, customer_city, min(order_date) as valid_from, date '9999-12-31' as valid_to from shop_export where customer_no is not null group by customer_no, customer_city union all select 0, 'Unknown', 'Unknown', date '1900-01-01', date '9999-12-31';
+create table fct_order as select o.order_id, o.order_date, coalesce(d.customer_key, 0) as customer_key, o.shipping_fee from (select distinct order_id, order_date, customer_no, shipping_fee from shop_export) o left join dim_customer d on d.customer_no = o.customer_no and o.order_date >= d.valid_from and o.order_date < d.valid_to;
+create table fct_order_line as select order_id, line_no, product_code, quantity, unit_price from shop_export;

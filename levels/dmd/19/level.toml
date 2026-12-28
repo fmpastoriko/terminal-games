@@ -1,0 +1,45 @@
+kind = "build"
+title = "Sold nowhere"
+
+[[checks]]
+name = "one row per store"
+sql = """
+with expected as (select store_id, store_name from stores),
+built as (select store_id, store_name from dim_store where store_key <> 0 or store_key is null)
+select 'missing' as problem, * from (select * from expected except all select * from built)
+union all
+select 'extra' as problem, * from (select * from built except all select * from expected)
+order by store_id
+"""
+
+[[checks]]
+name = "store_key is unique"
+sql = """
+select store_key, count(*) as copies from dim_store group by all having count(*) > 1 or store_key is null order by all
+"""
+
+[[checks]]
+name = "one Unknown row"
+sql = """
+select 1 as expected, count(*) as got from dim_store where store_key = 0 and store_name = 'Unknown' having count(*) <> 1
+"""
+
+[[checks]]
+name = "no empty store_key"
+sql = """
+select sale_id, store_key from fct_sale where store_key is null order by 1
+"""
+
+[[checks]]
+name = "total amount after the join"
+sql = """
+select expected, got from (select (select sum(amount) from sales_raw) as expected, (select sum(amount) from fct_sale join dim_store using (store_key)) as got) where expected is distinct from got
+"""
+
+[[checks]]
+name = "amount per store"
+sql = """
+with expected as (select coalesce(s.store_name, 'Unknown') as store_name, sum(r.amount) as amount from sales_raw r left join stores s using (store_id) group by all),
+built as (select store_name, sum(amount) as amount from fct_sale join dim_store using (store_key) group by all)
+select store_name, e.amount as expected, b.amount as got from expected e full join built b using (store_name) where e.amount is distinct from b.amount order by 1
+"""

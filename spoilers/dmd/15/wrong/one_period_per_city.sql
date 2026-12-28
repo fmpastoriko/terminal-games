@@ -1,0 +1,1 @@
+create table dim_customer as select row_number() over () as customer_key, customer_id, city, min(updated_on) as valid_from, date '9999-12-31' as valid_to, true as is_current from customer_updates group by customer_id, city;

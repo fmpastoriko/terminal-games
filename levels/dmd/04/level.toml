@@ -1,0 +1,42 @@
+kind = "draw"
+title = "Entity relationship diagram"
+
+[[tables]]
+name = "city"
+key = ["customer_city"]
+
+[[tables]]
+name = "customer"
+key = ["customer_id"]
+
+[[tables]]
+name = "product"
+key = ["product_id"]
+
+[[tables]]
+name = "orders"
+key = ["order_id"]
+
+[[tables]]
+name = "order_line"
+key = ["order_id", "line_no"]
+
+[[links]]
+parent = "city"
+child = "customer"
+columns = ["customer_city"]
+
+[[links]]
+parent = "customer"
+child = "orders"
+columns = ["customer_id"]
+
+[[links]]
+parent = "orders"
+child = "order_line"
+columns = ["order_id"]
+
+[[links]]
+parent = "product"
+child = "order_line"
+columns = ["product_id"]

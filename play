@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root=$(dirname "$(realpath "$0")")
+game=${1:-}
+
+if [[ -z $game ]]; then
+    games=(dmd shp)
+    PS3="Game: "
+    select name in "Data modelling drills" "Shell puzzles"; do
+        [[ -n $name ]] && game=${games[REPLY - 1]} && break
+    done
+fi
+
+case "$game" in
+    dmd | shp)
+        uv sync --quiet --project "$root"
+        exec "$root/.venv/bin/$game"
+        ;;
+    *)
+        echo "Usage: play [dmd | shp]" >&2
+        exit 1
+        ;;
+esac

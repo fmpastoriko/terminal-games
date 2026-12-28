@@ -1,0 +1,50 @@
+kind = "build"
+title = "Two shops, one customer table"
+
+[[checks]]
+name = "one row per customer"
+sql = """
+with expected as (
+  select distinct 'shop_a' as source_system, customer_id as source_customer_id, customer_name from shop_a_orders
+  union all
+  select distinct 'shop_b', customer_id, customer_name from shop_b_orders
+),
+built as (select source_system, source_customer_id, customer_name from dim_customer)
+select 'missing' as problem, * from (select * from expected except all select * from built)
+union all
+select 'extra' as problem, * from (select * from built except all select * from expected)
+"""
+
+[[checks]]
+name = "customer_key is unique"
+sql = "select customer_key, count(*) as copies from dim_customer group by all having count(*) > 1 or customer_key is null order by 1"
+
+[[checks]]
+name = "customer_key is a whole number"
+sql = """
+select data_type as got from information_schema.columns
+where table_name = 'dim_customer' and column_name = 'customer_key' and not regexp_matches(data_type, 'INT')
+"""
+
+[[checks]]
+name = "one row per order"
+sql = """
+select expected, got
+from (select (select count(*) from shop_a_orders) + (select count(*) from shop_b_orders) as expected, (select count(*) from fct_order) as got)
+where expected <> got
+"""
+
+[[checks]]
+name = "amount per customer"
+sql = """
+with expected as (
+  select customer_name, sum(amount) as amount from (select * from shop_a_orders union all select * from shop_b_orders) group by all
+),
+built as (
+  select d.customer_name, sum(f.amount) as amount from fct_order f join dim_customer d on d.customer_key = f.customer_key group by all
+)
+select customer_name, e.amount as expected, b.amount as got
+from expected e full join built b using (customer_name)
+where e.amount is distinct from b.amount
+order by 1
+"""

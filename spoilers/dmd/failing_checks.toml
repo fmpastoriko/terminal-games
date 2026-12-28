@@ -1,0 +1,101 @@
+[03]
+customer_by_name = "nothing lost or changed"
+duplicate_customers = "one row per key"
+order_date_on_line = "every column depends on its table's key"
+price_on_product = "nothing lost or changed"
+province_moved_to_customer = "every column depends on its table's key"
+province_on_customer = "every column has one home"
+
+[05]
+join_on_id_only = "one row per order"
+source_id_as_key = "customer_key is unique"
+text_key = "customer_key is a whole number"
+
+[06]
+fee_on_lines = "no repeated fee"
+lines_merged_by_product = "revenue per product"
+order_still_per_line = "one row per order"
+
+[08]
+post_without_tags_lost = "every post is there"
+spaces_left = "one row per tag name"
+tag_listed_twice = "one row per key"
+
+[11]
+joined_on_subject = "nothing lost or changed"
+subject_kept = "the subject is stored once"
+teacher_per_student = "one row per key"
+
+[14]
+every_change_kept = "one row per customer"
+largest_text = "newest values"
+oldest_values = "newest values"
+
+[15]
+always_current = "is_current marks the open period"
+last_day_included = "start and end of each period"
+one_period_per_city = "periods per customer"
+unchanged_city_kept = "periods per customer"
+
+[16]
+both_ends_included = "one row per order"
+every_version = "one row per order"
+newest_version = "the version on the order date"
+
+[18]
+friday_is_weekend = "is_weekend"
+only_days_with_orders = "every day once"
+order_date_twice = "both dates of every order"
+
+[19]
+empty_key = "no empty store_key"
+no_unknown_row = "one Unknown row"
+sales_lost = "total amount after the join"
+
+[20]
+left_empty = "names on every product"
+matched_by_name = "one row per product"
+products_lost = "one row per product"
+
+[22]
+flags_kept = "no flags on the orders"
+joined_on_two = "nothing lost or changed"
+row_per_order = "one row per combination"
+
+[24]
+change_not_balance = "balance at the end of the month"
+last_day_left_out = "balance at the end of the month"
+quiet_months_missing = "every month is there"
+
+[25]
+counted_from_payment = "days_to_deliver"
+last_shipment = "date of every step"
+open_orders_lost = "one row per order"
+
+[26]
+depth_from_the_top = "levels_down"
+direct_bosses_only = "people below each boss"
+without_themselves = "everyone with themselves"
+
+[27]
+accounts_per_customer = "shares add up to 1"
+first_owner_takes_all = "equal shares"
+full_weight = "shares add up to 1"
+
+[28]
+empty_not_zero = "sales per store and month"
+joined_before_adding = "target per store and month"
+only_months_with_target = "no month is missing"
+
+[29]
+every_night_in_the_satellite = "only changes in the satellite"
+hub_row_per_night = "one row per customer in the hub"
+last_night = "one row per customer in the hub"
+one_row_per_city = "only changes in the satellite"
+
+[30]
+city_seen_before = "periods of every customer"
+every_name_kept = "one name per product"
+fee_on_lines = "order columns stay off the lines"
+newest_city = "city on the order date"
+no_customer_no_order = "one row per order"

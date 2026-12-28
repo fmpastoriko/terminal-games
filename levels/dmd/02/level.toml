@@ -1,0 +1,6 @@
+kind = "name"
+title = "Thirty-nine of forty"
+answers_sha256 = [
+  "becc2f694e7603940d9bae1f70bc03847a3683c8fb924ab1a544cbef137a374d",
+  "6982f6266967bc034617100c09ecd38c2a7b397b6884fa742fcc53f95901ad51",
+]

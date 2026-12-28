@@ -1,0 +1,43 @@
+kind = "build"
+title = "Where they lived then"
+
+[[checks]]
+name = "customer_key is unique"
+sql = """
+select customer_key, count(*) as copies from dim_customer group by all having count(*) > 1 or customer_key is null order by all
+"""
+
+[[checks]]
+name = "periods per customer"
+sql = """
+with changes as (select *, lag(city) over (partition by customer_id order by updated_on) as before from customer_updates),
+expected as (select customer_id, count(*) as periods from changes where city is distinct from before group by all),
+built as (select customer_id, count(*) as periods from dim_customer group by all)
+select customer_id, e.periods as expected, b.periods as got
+from expected e full join built b using (customer_id)
+where e.periods is distinct from b.periods
+order by 1
+"""
+
+[[checks]]
+name = "start and end of each period"
+sql = """
+with expected as (
+  select customer_id, city, updated_on as valid_from, coalesce(lead(updated_on) over (partition by customer_id order by updated_on), date '9999-12-31') as valid_to
+  from (select *, lag(city) over (partition by customer_id order by updated_on) as before from customer_updates)
+  where city is distinct from before
+),
+built as (
+  select customer_id, city, valid_from, valid_to from dim_customer
+)
+select 'missing' as problem, * from (select * from expected except all select * from built)
+union all
+select 'extra' as problem, * from (select * from built except all select * from expected)
+order by customer_id, valid_from, problem desc
+"""
+
+[[checks]]
+name = "is_current marks the open period"
+sql = """
+select customer_id, city, valid_to, is_current from dim_customer where is_current is distinct from (valid_to = date '9999-12-31') order by 1, 3
+"""

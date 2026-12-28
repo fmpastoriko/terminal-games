@@ -1,0 +1,31 @@
+erDiagram
+    city ||--o{ customer : "is home to"
+    customer |o--o{ orders : places
+    orders ||--|{ order_line : contains
+    product ||--o{ order_line : "is sold in"
+    city {
+        varchar customer_city PK
+        varchar customer_province
+    }
+    customer {
+        int customer_id PK
+        varchar customer_name
+        varchar customer_city FK
+    }
+    product {
+        int product_id PK
+        varchar product_name
+        varchar product_category
+    }
+    orders {
+        int order_id PK
+        date order_date
+        int customer_id FK
+    }
+    order_line {
+        int order_id PK, FK
+        int line_no PK
+        int product_id FK
+        int quantity
+        int unit_price
+    }

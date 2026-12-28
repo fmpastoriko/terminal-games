@@ -1,0 +1,1 @@
+create table dim_order_flags as select order_id as flags_key, is_gift, is_express, payment_type from orders_raw; create table fct_order as select order_id, order_id as flags_key, amount from orders_raw;

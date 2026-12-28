@@ -1,0 +1,42 @@
+kind = "draw"
+title = "Courses and certificates"
+
+[[tables]]
+name = "teacher"
+key = ["teacher_id"]
+
+[[tables]]
+name = "course"
+key = ["course_id"]
+
+[[tables]]
+name = "student"
+key = ["student_id"]
+
+[[tables]]
+name = "enrolment"
+key = ["student_id", "course_id"]
+
+[[tables]]
+name = "certificate"
+key = ["certificate_id"]
+
+[[links]]
+parent = "teacher"
+child = "course"
+columns = ["teacher_id"]
+
+[[links]]
+parent = "course"
+child = "enrolment"
+columns = ["course_id"]
+
+[[links]]
+parent = "student"
+child = "enrolment"
+columns = ["student_id"]
+
+[[links]]
+parent = "enrolment"
+child = "certificate"
+columns = ["student_id", "course_id"]

@@ -1,0 +1,1 @@
+create table sales_vs_target as select coalesce(t.month, cast(date_trunc('month', s.sale_date) as date)) as month, coalesce(t.store_id, s.store_id) as store_id, coalesce(sum(s.amount), 0) as sales, coalesce(sum(t.target), 0) as target from fct_sale s full join fct_target t on t.store_id = s.store_id and t.month = cast(date_trunc('month', s.sale_date) as date) group by 1, 2;

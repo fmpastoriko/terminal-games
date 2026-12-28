@@ -1,0 +1,44 @@
+kind = "build"
+title = "Three small columns"
+
+[[checks]]
+name = "one row per combination"
+sql = """
+with expected as (
+  select distinct is_gift, is_express, payment_type from orders_raw
+),
+built as (
+  select is_gift, is_express, payment_type from dim_order_flags
+)
+select 'missing' as problem, * from (select * from expected except all select * from built)
+union all
+select 'extra' as problem, * from (select * from built except all select * from expected)
+order by is_gift, is_express, payment_type
+"""
+
+[[checks]]
+name = "flags_key is unique"
+sql = """
+select flags_key, count(*) as copies from dim_order_flags group by all having count(*) > 1 or flags_key is null order by all
+"""
+
+[[checks]]
+name = "no flags on the orders"
+sql = """
+select table_name, column_name from information_schema.columns where table_name = 'fct_order' and column_name in ('is_gift', 'is_express', 'payment_type') order by 2
+"""
+
+[[checks]]
+name = "nothing lost or changed"
+sql = """
+with expected as (
+  select order_id, is_gift, is_express, payment_type, amount from orders_raw
+),
+built as (
+  select o.order_id, f.is_gift, f.is_express, f.payment_type, o.amount from fct_order o join dim_order_flags f on f.flags_key = o.flags_key
+)
+select 'missing' as problem, * from (select * from expected except all select * from built)
+union all
+select 'extra' as problem, * from (select * from built except all select * from expected)
+order by order_id, problem desc
+"""

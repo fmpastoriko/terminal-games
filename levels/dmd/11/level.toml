@@ -1,0 +1,31 @@
+kind = "build"
+title = "One teacher, one subject"
+
+[[checks]]
+name = "one row per key"
+sql = """
+select 'teacher_subject' as table_name, teacher as key_value, count(*) as copies from teacher_subject group by all having count(*) > 1 or key_value is null
+union all
+select 'student_teacher', concat(student, '/', teacher), count(*) from student_teacher group by student, teacher having count(*) > 1 or student is null or teacher is null
+"""
+
+[[checks]]
+name = "the subject is stored once"
+sql = """
+select table_name, column_name from information_schema.columns where table_name = 'student_teacher' and column_name = 'subject'
+"""
+
+[[checks]]
+name = "nothing lost or changed"
+sql = """
+with expected as (
+  select student, subject, teacher from lessons_raw
+),
+built as (
+  select s.student, t.subject, s.teacher from student_teacher s join teacher_subject t on t.teacher = s.teacher
+)
+select 'missing' as problem, * from (select * from expected except all select * from built)
+union all
+select 'extra' as problem, * from (select * from built except all select * from expected)
+order by student, subject
+"""

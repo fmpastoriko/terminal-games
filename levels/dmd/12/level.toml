@@ -1,0 +1,42 @@
+kind = "draw"
+title = "Card or transfer"
+
+[[tables]]
+name = "invoice"
+key = ["invoice_id"]
+
+[[tables]]
+name = "payment"
+key = ["payment_id"]
+
+[[tables]]
+name = "card_payment"
+key = ["payment_id"]
+
+[[tables]]
+name = "bank"
+key = ["bank_id"]
+
+[[tables]]
+name = "transfer_payment"
+key = ["payment_id"]
+
+[[links]]
+parent = "invoice"
+child = "payment"
+columns = ["invoice_id"]
+
+[[links]]
+parent = "payment"
+child = "card_payment"
+columns = ["payment_id"]
+
+[[links]]
+parent = "payment"
+child = "transfer_payment"
+columns = ["payment_id"]
+
+[[links]]
+parent = "bank"
+child = "transfer_payment"
+columns = ["bank_id"]

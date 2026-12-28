@@ -1,0 +1,7 @@
+kind = "name"
+title = "One id, one name"
+answers_sha256 = [
+  "6155b7cf93d6a379ff50db46bedd2a7b68c5cbcb446eac3145a454c7b6fb4be2",
+  "5b368fafb8b49e49623e95c22d3a43c945bd6d62a6d98f9ec5b81b2e85ac2910",
+  "fe379b0a612d884d582e993fe4ceda2ab258367cc4a94bbbdd25c513532e7890",
+]

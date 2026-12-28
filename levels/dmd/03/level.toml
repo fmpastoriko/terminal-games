@@ -1,0 +1,59 @@
+kind = "build"
+title = "Third normal form"
+
+[[checks]]
+name = "one row per key"
+sql = """
+select 'customer' as table_name, cast(customer_id as varchar) as key_value, count(*) as copies from customer group by all having count(*) > 1 or key_value is null
+union all
+select 'city', customer_city, count(*) from city group by all having count(*) > 1 or customer_city is null
+union all
+select 'product', cast(product_id as varchar), count(*) from product group by all having count(*) > 1 or product_id is null
+union all
+select 'orders', cast(order_id as varchar), count(*) from orders group by all having count(*) > 1 or order_id is null
+union all
+select 'order_line', concat(order_id, '/', line_no), count(*) from order_line group by order_id, line_no having count(*) > 1 or order_id is null or line_no is null
+"""
+
+[[checks]]
+name = "every column has one home"
+sql = """
+select f.column_name, count(c.table_name) as tables_found
+from (values ('order_date'), ('customer_name'), ('customer_province'), ('product_name'), ('product_category'), ('quantity'), ('unit_price')) as f(column_name)
+left join information_schema.columns c
+  on c.column_name = f.column_name and c.table_name in ('customer', 'city', 'product', 'orders', 'order_line')
+group by all
+having count(c.table_name) <> 1
+order by 1
+"""
+
+[[checks]]
+name = "nothing lost or changed"
+sql = """
+with rebuilt as (
+  select orders.order_id, order_date, customer.customer_id, customer_name, city.customer_city, customer_province,
+    line_no, product.product_id, product_name, product_category, quantity, unit_price
+  from order_line
+  join orders on orders.order_id = order_line.order_id
+  join customer on customer.customer_id = orders.customer_id
+  join city on city.customer_city = customer.customer_city
+  join product on product.product_id = order_line.product_id
+)
+select 'missing' as problem, * from (select * from orders_raw except all select * from rebuilt)
+union all
+select 'extra' as problem, * from (select * from rebuilt except all select * from orders_raw)
+order by order_id, line_no, problem desc
+"""
+
+[[checks]]
+name = "every column depends on its table's key"
+sql = """
+select c.column_name, c.table_name as found_in
+from information_schema.columns c
+join (values
+  ('order_date', 'orders'), ('customer_name', 'customer'), ('customer_province', 'city'), ('product_name', 'product'),
+  ('product_category', 'product'), ('quantity', 'order_line'), ('unit_price', 'order_line')
+) as home(column_name, table_name) on home.column_name = c.column_name
+where c.table_name in ('customer', 'city', 'product', 'orders', 'order_line') and c.table_name <> home.table_name
+order by 1
+"""

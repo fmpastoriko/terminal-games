@@ -1,0 +1,26 @@
+[project]
+name = "terminal-games"
+version = "0.1.0"
+description = "Terminal games for practising Linux commands and data modelling"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "duckdb>=2.0.1",
+]
+
+[project.scripts]
+dmd = "terminal_games.dmd.main:main"
+shp = "terminal_games.shp.main:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

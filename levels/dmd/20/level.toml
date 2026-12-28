@@ -1,0 +1,32 @@
+kind = "build"
+title = "Three tables into one"
+
+[[checks]]
+name = "one row per product"
+sql = """
+with expected as (
+  select product_id from product
+),
+built as (
+  select product_id from dim_product
+)
+select 'missing' as problem, * from (select * from expected except all select * from built)
+union all
+select 'extra' as problem, * from (select * from built except all select * from expected)
+order by product_id
+"""
+
+[[checks]]
+name = "names on every product"
+sql = """
+with expected as (
+  select product_id, product_name, coalesce(category_name, 'None') as category_name, coalesce(department_name, 'None') as department_name from product left join category using (category_id) left join department using (department_id)
+),
+built as (
+  select product_id, product_name, category_name, department_name from dim_product
+)
+select 'missing' as problem, * from (select * from expected except all select * from built)
+union all
+select 'extra' as problem, * from (select * from built except all select * from expected)
+order by product_id, problem desc
+"""

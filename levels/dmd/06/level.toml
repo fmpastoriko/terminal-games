@@ -1,0 +1,33 @@
+kind = "build"
+title = "Shipping fee"
+
+[[checks]]
+name = "one row per order"
+sql = "select order_id, count(*) as copies from fct_order group by all having count(*) > 1 or order_id is null order by 1"
+
+[[checks]]
+name = "one row per order line"
+sql = "select order_id, line_no, count(*) as copies from fct_order_line group by all having count(*) > 1 or order_id is null or line_no is null order by 1, 2"
+
+[[checks]]
+name = "total shipping"
+sql = """
+select expected, got
+from (select (select sum(fee) from (select order_id, max(shipping_fee) as fee from sales_raw group by order_id)) as expected, (select sum(shipping_fee) from fct_order) as got)
+where expected is distinct from got
+"""
+
+[[checks]]
+name = "revenue per product"
+sql = """
+with expected as (select product_id, sum(line_amount) as revenue from sales_raw group by all),
+built as (select product_id, sum(line_amount) as revenue from fct_order_line group by all)
+select product_id, e.revenue as expected, b.revenue as got
+from expected e full join built b using (product_id)
+where e.revenue is distinct from b.revenue
+order by 1
+"""
+
+[[checks]]
+name = "no repeated fee"
+sql = "select table_name, column_name from information_schema.columns where table_name = 'fct_order_line' and column_name = 'shipping_fee'"

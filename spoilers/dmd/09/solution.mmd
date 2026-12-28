@@ -1,0 +1,29 @@
+erDiagram
+    teacher |o--o{ course : teaches
+    course ||--o{ enrolment : has
+    student ||--|{ enrolment : makes
+    enrolment ||--o| certificate : earns
+    teacher {
+        int teacher_id PK
+        varchar teacher_name
+    }
+    course {
+        int course_id PK
+        varchar course_name
+        int teacher_id FK
+    }
+    student {
+        int student_id PK
+        varchar student_name
+    }
+    enrolment {
+        int student_id PK, FK
+        int course_id PK, FK
+        date enrolled_on
+    }
+    certificate {
+        int certificate_id PK
+        int student_id FK
+        int course_id FK
+        varchar result
+    }
