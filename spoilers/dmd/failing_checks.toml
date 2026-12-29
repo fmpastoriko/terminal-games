@@ -99,3 +99,10 @@ every_name_kept = "one name per product"
 fee_on_lines = "order columns stay off the lines"
 newest_city = "city on the order date"
 no_customer_no_order = "one row per order"
+
+[32]
+deletes_ignored = "deleted products are gone"
+every_version_kept = "one row per product"
+never_comes_back = "every other product is there"
+only_changed_products = "every other product is there"
+trusts_updated_at = "newest values"

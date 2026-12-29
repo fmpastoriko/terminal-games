@@ -1,0 +1,8 @@
+kind = "name"
+title = "The log saw it"
+answers_sha256 = [
+  "a019a3e09397a74e93e88a496e3027d3e76ad2cde3ad9e5c3e9a66ae1d02dc50",
+  "44abe4ace21b534dfb1eef35741807ec85dd1766486a86fd7d6b5a822f58e470",
+  "ae8f9308aa7af1af9f461ba654fb81ba3783d3ba0ad2c6933ca570463ba165a1",
+  "57981ff46413efcb37718daf4434b8e31aabab59f552e1f8bbc33edcb64ab429",
+]

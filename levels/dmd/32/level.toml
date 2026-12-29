@@ -1,0 +1,40 @@
+kind = "build"
+title = "Replay the log"
+
+[[checks]]
+name = "one row per product"
+sql = """
+select product_id, count(*) as copies from products_now group by all having count(*) > 1 or product_id is null order by all
+"""
+
+[[checks]]
+name = "deleted products are gone"
+sql = """
+select product_id from products_now where product_id in (select product_id from product_log group by product_id having arg_max(op, log_pos) = 'd') order by 1
+"""
+
+[[checks]]
+name = "every other product is there"
+sql = """
+select product_id from (select product_id from products_copy union select product_id from product_log)
+where product_id not in (select product_id from product_log group by product_id having arg_max(op, log_pos) = 'd')
+and product_id not in (select product_id from products_now)
+order by 1
+"""
+
+[[checks]]
+name = "newest values"
+sql = """
+with expected as (
+  select product_id, product_name, price, updated_at from product_log where op <> 'd' and (product_id, log_pos) in (select (product_id, max(log_pos)) from product_log group by product_id)
+  union
+  select product_id, product_name, price, updated_at from products_copy where product_id not in (select product_id from product_log)
+),
+built as (
+  select product_id, product_name, price, updated_at from products_now
+)
+select 'missing' as problem, * from (select * from expected except all select * from built)
+union all
+select 'extra' as problem, * from (select * from built except all select * from expected)
+order by product_id, problem desc
+"""

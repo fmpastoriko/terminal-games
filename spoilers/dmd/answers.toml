@@ -5,3 +5,4 @@
 13 = ["grain", "granularity", "the grain", "table grain", "fact table grain"]
 17 = ["conformed dimension", "conformed dimensions", "conforming dimension", "conformed dim"]
 23 = ["degenerate dimension", "degenerate dimensions", "degenerated dimension", "degenerate dim"]
+31 = ["change data capture", "cdc", "log based change data capture", "log based cdc"]
